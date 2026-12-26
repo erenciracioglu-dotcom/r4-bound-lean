@@ -1,0 +1,10 @@
+/.cache/
+/.lake/
+/docbuild/.lake/
+
+/_build/
+/build.log
+/order.json
+/build_run1.log
+/build_run2.log
+/build_run3.log

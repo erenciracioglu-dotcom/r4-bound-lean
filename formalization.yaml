@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Four-term progression-free sets of integers: an upper bound of the form N exp(-c (log N)^(1/10^44))"
+  description: >-
+    A complete Lean 4 / Mathlib proof that there are c > 0 and N0 such that for every
+    N >= N0, every subset A of {1, ..., N} with no four-term arithmetic progression
+    a, a+d, a+2d, a+3d (d > 0) satisfies |A| <= N * exp(-c (log N)^(1/10^44)).
+    Equivalently r_4(N) <= N * exp(-c (log N)^(1/10^44)) for all large N, with the
+    exponent 10^(-44) explicit and c, N0 not given explicitly. The published record
+    for four-term progressions is the polylogarithmic bound r_4(N) << N (log N)^(-c)
+    of Green and Tao; the bound here is asymptotically stronger, but only for
+    astronomically large N. OpenAI's unreviewed manuscript of 23 September 2026
+    claims a bound of this shape for every progression length, with no explicit
+    exponent; its Lean release formalizes only a weaker bound. The argument is a
+    density-increment proof with a quasipolynomial inverse theorem for the U^3 norm,
+    two transfer steps to random low-dimensional samples, and a constrained sampling
+    statement; the written proof (by an AI system) contained one false step, found
+    by this formalization and repaired. No priority claim is made. The mathematics
+    and the Lean development were produced by AI systems and have not been reviewed
+    by a human expert; see automation and review below.
+  authors:
+    - "Faruk Eren Çıracıoğlu"
+  license: "MIT"
+  responsible_maintainers:
+    - "Faruk Eren Çıracıoğlu"
+
+classification:
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["11B25", "11B30"]
+
+sources:
+  - title: "Upper bound for four-term progression-free sets with explicit exponent 10^(-44), first presented with this formalization"
+    type: original-proof
+    relationship: other
+    note: >-
+      The written proof was produced by GPT-6.3 Astra (OpenAI) in December 2026 and
+      is not published; its section on random sampling (DN, section 2) claimed that
+      a family of matrices is always invertible, which is false from dimension 280
+      on, and was repaired during the formalization.
+  - title: "New bounds for Szemeredi's theorem, III: A polylogarithmic bound for r_4(N)"
+    authors: ["Ben Green", "Terence Tao"]
+    id: "arXiv:1705.01703"
+    type: article
+    location: "https://arxiv.org/abs/1705.01703"
+    relationship: background
+    note: "Published record for four-term progressions: r_4(N) << N (log N)^(-c)."
+    author_endorsement: not-contacted
+  - title: "Improved bounds for Szemeredi's theorem"
+    authors: ["James Leng", "Ashwin Sah", "Mehtaab Sawhney"]
+    id: "arXiv:2402.17995"
+    type: article
+    location: "https://arxiv.org/abs/2402.17995"
+    relationship: background
+    note: "r_k(N) < N exp(-(log log N)^(c_k)) for k >= 5; quasipolynomial inverse theorems."
+    author_endorsement: not-contacted
+  - title: "Erdos's reciprocal-sum conjecture and quasipolynomial Szemeredi bounds (OpenAI mathematics release, family 159)"
+    type: other
+    location: "https://github.com/openai/math"
+    relationship: background
+    note: >-
+      Unreviewed manuscript dated 23 September 2026 claiming
+      r_k(N) <= C_k N exp(-c_k (log N)^(eps_k)) for every k >= 3 without explicit
+      exponents; its Lean formalizes the weaker bound
+      N exp(-c (log log N)^(1+eta)).
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://github.com/erenciracioglu-dotcom/r3-quarter-exponent-lean"
+    relationship: other
+    note: "Three-term analogue by the same pipeline (Palomar PALOMAR-2026-12-19-000108)."
+
+status:
+  scope: >-
+    The Challenge theorem is the full advertised result for intervals {1, ..., N}
+    and every sufficiently large N. Nothing is assumed beyond Mathlib. The exponent
+    10^(-44) is explicit and not optimized; c and N0 are not explicit. Nothing is
+    claimed about progressions of other lengths.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: autonomous
+      models: ["GPT-6.3 Astra (OpenAI)"]
+      framework: "Codex CLI, persistent mode"
+      tool_setup: >-
+        Unattended long-running agent on a local Windows PC with Lean 4.36.0 and
+        Mathlib. Produced the written proof, found the false step in it while
+        formalizing, and wrote the Lean development up to a reduction of the main
+        theorem to two unproved statements (about 2,320 modules).
+      cost:
+        wall_time: "about 34 hours of agent time (21 to 23 December 2026)"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "Goal: put the four-term bound through Lean, or find where the written proof fails."
+    - method: agent
+      models: ["Claude Fable 5.2 (Anthropic)", "Claude Opus 5.6 (Anthropic)"]
+      framework: "Claude (claude.ai) with remote access to the same PC"
+      tool_setup: >-
+        Proved the two remaining statements in Lean (about 220 modules), rebuilt the
+        whole development from source in clean directories with Lean's kernel and
+        lean4lean, rejected sorry, custom axioms and native_decide, ported the files
+        to the Lean module system and prepared this submission.
+      cost:
+        wall_time: "about 30 hours of agent time (25 to 26 December 2026)"
+        spend_usd: "subscription-based"
+        hardware: "API-only plus the local machine"
+      prompting_notes: n/a
+  spend_usd: "subscription-based"
+  notes: >-
+    The human maintainer is not a mathematician; he ran the agents, approved
+    publication and is responsible for this submission. All mathematical content
+    is AI-generated.
+
+fidelity:
+  divergences: >-
+    None known. The Challenge statement is phrased directly for finite sets; the
+    development proves it from its own definition of r_4 (FourTerm.r 4 N in
+    FourTermBound/DVStatement.lean), and Solution.lean derives one from the other.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - "Claude (Anthropic): statement audit and independent clean rebuilds"
+  notes: >-
+    No human expert has reviewed the mathematics or the Lean development.
+
+alignment:
+  namespace: "FourTermBound"
+  statements:
+    - source: "Main theorem (r_4(N) <= N exp(-c (log N)^(1/10^44)) for large N)"
+      lean: "FourTermBound.interval"
+      module: "Challenge"
+      status: proved
+      note: "Proved in Solution from FourTerm.DX.four_term_bound (FourTermBound/DVXClaim.lean)."
+
+acknowledgements: "Lean 4 and Mathlib."

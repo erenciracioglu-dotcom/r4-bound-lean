@@ -1,0 +1,103 @@
+module
+
+public import FourTermBound.DVCZTwoMeans
+
+@[expose] public section
+
+noncomputable section
+namespace FourTerm
+open Real Finset
+open scoped Classical
+set_option maxHeartbeats 800000
+set_option maxRecDepth 16384
+
+namespace CZ
+open ShiftRoth
+set_option exponentiation.threshold 4096
+variable {G : Type} [Fintype G] [AddCommGroup G]
+variable {Γ Λ : Finset (CharG G)} {a L b r u w K p : ℝ}
+variable {A C U P : Finset G} {m n : ℕ}
+
+variable {x y : G}
+
+variable {η R η' : ℝ} {f : G → ℝ}
+
+variable {μ : Law G} {t c τ : ℝ}
+
+variable {β D E : ℝ}
+
+variable {F : G → ℝ} {V W B : Finset G}
+
+variable {z s : G}
+
+variable {β' q : ℝ} {Q : Finset G}
+
+open ShiftRoth.Pair ShiftRoth.Pair.Optimize
+local notation "av" => ShiftRoth.avg
+variable {h d M : ℝ}
+
+variable {ρ κ σ θ : ℝ}
+
+namespace Step
+variable {J : Step G}
+
+namespace Match
+variable {T : Match J}
+
+lemma inner_mean (T : Match J) (ha : A ⊆ J.parent) (hA : A.Nonempty) :
+    av T.pad (fun x => quart (localD T.inner A x)) ≤ quart (J.ratio A) := by
+  apply avg_quart T.pad_live (fun _ _ => local_nn _ _ _) (J.ratio_pos hA)
+  rw [avg_local (T.cover.sub ha) T.picked.live]
+  exact density_anti _ J.parent_pos T.large
+
+lemma avg_bill (T : Match J) (ha : A ⊆ J.parent) (hc : C ⊆ J.parent)
+    (hA : A.Nonempty) (hC : C.Nonempty) :
+    av T.pad (fun x => av T.pad (T.bill A C x)) ≤
+      (1-25*J.save)*weight A C (size J.parent) := by
+  have hx : av T.pad (fun x => av T.pad (fun y =>
+      pot (localD T.inner A x) (localD T.inner C y))) ≤ weight A C (size J.parent) := by
+    simp only [pot,mul_avg,avg_mul,weight]
+    exact mul_le_mul (T.inner_mean ha hA) (T.inner_mean hc hC)
+      (avg_nonneg (fun _ _ => quart_nn _)) (quart_nn _)
+  have hg := mul_le_mul_of_nonneg_left hx (show 0 ≤ 1-60*J.save by linarith only [J.small])
+  unfold bill
+  simp only [avg_add,mul_avg,avg_const T.pad_live]
+  linarith only [hg]
+
+lemma wins (T : Match J) (hu : 10^5 ≤ u) (ht : T.Decides u)
+    (h₁ : A ⊆ J.parent) (h₂ : C ⊆ J.parent)
+    (ha : J.Calm A) (hc : J.Calm C)
+    (hA : exp (-20*u) ≤ J.ratio A) (hC : exp (-20*u) ≤ J.ratio C) : J.Goal A C := by
+  have hA' := live_of_density ((exp_pos _).trans_le hA) J.parent_pos.le
+  have hC' := live_of_density ((exp_pos _).trans_le hC) J.parent_pos.le
+  intro z
+  have ho := T.overlap
+  have he := avg_mono (s:=T.pad) (fun x _ => avg_mono (s:=T.pad) (fun y _ =>
+    T.per_pair hu ht ha hc hA hC x y (z+(x+y))))
+  simp only [mul_avg] at he
+  apply le_of_mul_le_mul_left _ (show 0 < CZ.overlap T.law T.inner by linarith only [ho,J.small])
+  rw [matching (T.cover.sub h₁) (T.cover.sub h₂) _ T.law T.pad_live]
+  simp only [test_move]
+  apply le_trans (mul_le_mul_of_nonneg_left (he.trans
+    (mul_le_mul_of_nonneg_left (T.avg_bill h₁ h₂ hA' hC') J.budget)) (sq_nonneg _))
+  have hg := outer_discount J.saves.le J.small
+    (div_nonneg (size_nonneg _) J.parent_pos.le) T.outerCost ho
+  unfold target
+  linarith only [mul_le_mul_of_nonneg_right hg
+    (mul_nonneg J.budget (weight_nn A C (size J.parent)))]
+
+theorem contract (T : Match J) (hu : 10^5 ≤ u) (ht : T.Decides u)
+    (hf : ∀ x, J.f x ≤ exp u) (hb : exp (-9*u) ≤ J.target) :
+    Child J.parent J.f J.old J.target := by
+  apply J.inherit_calm
+  intro A ha C hc _ _ h₁ h₂
+  by_cases hA : exp (-20*u) ≤ J.ratio A
+  · by_cases hC : exp (-20*u) ≤ J.ratio C
+    · exact T.wins hu ht ha hc h₁ h₂ hA hC
+    exact goal_swap (J.stop hf hb hc ha (le_of_not_ge hC))
+  exact J.stop hf hb ha hc (le_of_not_ge hA)
+end Match
+end Step
+
+end CZ
+end FourTerm
