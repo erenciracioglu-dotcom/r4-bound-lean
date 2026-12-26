@@ -32,11 +32,11 @@ jobs:
                   d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
                   d.pop("build_log_tail", None)
                   d.pop("project_dependencies", None)
-                  keys = ["status", "result", "phase", "errors", "warnings", "comparator_log_tail", "kernel_attempts", "challenge"]
+                  keys = ["status", "result", "phase", "errors", "warnings", "comparator_log_tail", "kernel_attempts", "diagnostics", "kernels", "resource_usage", "comparator", "solution", "execution_profile", "verification_profile"]
                   head = {k: d[k] for k in keys if k in d}
                   text += f"\n=== {p} (top keys: {sorted(d)})\n" + json.dumps(head, indent=1)
           flat = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
           size = 3500
-          for i in range(0, min(len(flat), size * 9), size):
+          for i in range(0, min(len(flat), size * 40), size):
               print(f"::notice title=part{i // size}::{flat[i:i + size]}")
           PY
