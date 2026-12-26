@@ -76,7 +76,10 @@ theorem final_sizes {p : ℕ} {w : ℝ} (hb : 100 ≤ B p)
   have hLc := cLc_pw hβ hb0 h.le
   have hTau := cTau_pw hβ hb0 h.le
   have hW := cW_pw hβ hb0 h.le
-  have hDm : Pw (budget p w) 4 (B p + B p*(B p + 1)) := cDm_pw hβ hb0 h.le
+  have hDm : Pw (budget p w) 4 (B p + B p*(B p + 1)) := by
+    have hDm' := cDm_pw hβ hb0 h.le
+    rw [cDm] at hDm'
+    exact hDm'
   have hCc := cCc_pw hβ hb0 h.le
   have hRg := cRg_pw hβ hb0 h.le
   have hCt : 20*(cCc (budget p w) (B p) + 1) + B p ≤ E p :=
